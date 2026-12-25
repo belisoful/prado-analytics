@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The end-to-end application: the analytics module (configured by class, because inside this
+  repository the package is the root project) on the runtime sqlite database, with heat maps on
+  and the reports open to everyone, so the specs need no login.
+-->
+<application id="analytics-e2e" mode="Debug">
+	<modules>
+		<module id="security" class="Prado\Security\TSecurityManager" ValidationKey="prado-analytics-e2e-validation-key" />
+		<module id="analytics" class="belisoful\Analytics\TAnalyticsModule"
+			HeatMaps="true" HeatMapKinds="click,scroll,move" ViewUsers="*" HonorDoNotTrack="false"
+			DashboardUrl="index.php?page=Dashboard" ExcludePaths="/app/index.php/excluded*,/app/index.php?page=Dashboard*"
+			Goals='{"Signup":"event:newsletter_signup","Checkout":"/app/index.php?page=Thanks"}'
+			Funnels='{"Purchase":["/app/index.php?page=Home","/app/index.php?page=Pricing","/app/index.php?page=Thanks"]}' />
+	</modules>
+	<services>
+		<service id="page" class="Prado\Web\Services\TPageService" DefaultPage="Home" />
+	</services>
+</application>

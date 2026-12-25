@@ -1,0 +1,22 @@
+{
+    "TAnalyticsChannel": "belisoful\\Analytics\\Collect\\TAnalyticsChannel",
+    "TAnalyticsDashboard": "belisoful\\Analytics\\Controls\\TAnalyticsDashboard",
+    "TAnalyticsDevice": "belisoful\\Analytics\\Collect\\TAnalyticsDevice",
+    "TAnalyticsFilter": "belisoful\\Analytics\\Report\\TAnalyticsFilter",
+    "TAnalyticsHeatKind": "belisoful\\Analytics\\TAnalyticsHeatKind",
+    "TAnalyticsHitKind": "belisoful\\Analytics\\TAnalyticsHitKind",
+    "TAnalyticsIdentityMode": "belisoful\\Analytics\\TAnalyticsIdentityMode",
+    "TAnalyticsIpMode": "belisoful\\Analytics\\TAnalyticsIpMode",
+    "TAnalyticsModule": "belisoful\\Analytics\\TAnalyticsModule",
+    "TAnalyticsReport": "belisoful\\Analytics\\Report\\TAnalyticsReport",
+    "TAnalyticsSchema": "belisoful\\Analytics\\Data\\TAnalyticsSchema",
+    "TAnalyticsService": "belisoful\\Analytics\\TAnalyticsService",
+    "TAnalyticsShellAction": "belisoful\\Analytics\\TAnalyticsShellAction",
+    "TAnalyticsStore": "belisoful\\Analytics\\Data\\TAnalyticsStore",
+    "TAnalyticsText": "belisoful\\Analytics\\Collect\\TAnalyticsText",
+    "TAnalyticsUserMode": "belisoful\\Analytics\\TAnalyticsUserMode",
+    "TTrafficClassifier": "belisoful\\Analytics\\Collect\\TTrafficClassifier",
+    "TTrafficSource": "belisoful\\Analytics\\Collect\\TTrafficSource",
+    "TUserAgent": "belisoful\\Analytics\\Collect\\TUserAgent",
+    "TUserAgentParser": "belisoful\\Analytics\\Collect\\TUserAgentParser"
+}

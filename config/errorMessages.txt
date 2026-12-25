@@ -1,0 +1,17 @@
+analytics_cookiename_invalid		= The cookie name ''{0}'' is not valid; use a letter or '_', then letters, digits, '_' and '-', 32 characters at most.
+analytics_db_column_unknown			= ''{0}'' is no column of the analytics table ''{1}''.
+analytics_db_driver_unsupported		= The analytics tables have no schema for the database driver ''{0}''; the supported drivers are {1}.
+analytics_db_prefix_invalid			= The table prefix ''{0}'' is not valid; use a letter or '_', then letters, digits and '_', 32 characters at most.
+analytics_db_table_unknown			= ''{0}'' is no analytics table.
+analytics_dimension_unknown			= ''{0}'' is no analytics dimension.
+analytics_event_invalid				= The event name ''{0}'' is not valid; use a letter or digit, then letters, digits, spaces and '_ . : -', 64 characters at most.
+analytics_funnel_invalid			= A funnel has 1 to {1} steps; {0} were given.
+analytics_funnel_unknown			= ''{0}'' is no funnel of the analytics module.
+analytics_heatkind_invalid			= ''{0}'' is no kind of heat map; the kinds are click, scroll and move.
+analytics_map_invalid				= The analytics property {0} must be an array or a JSON object of names and non-empty text.
+analytics_module_required			= The application has no TAnalyticsModule (ModuleID ''{0}'').
+analytics_path_required			= The page report needs the path of a page.
+analytics_range_invalid				= ''{0}'' is no range of days; use a form such as 'today', '7d', '12m', 'mtd' or '2026-11-01..2026-11-30'.
+analytics_report_unknown			= ''{0}'' is no analytics report.
+analytics_serviceid_invalid			= The service id ''{0}'' is not valid; use a letter, then letters, digits, '_' and '-', 32 characters at most.
+analytics_timezone_invalid			= ''{0}'' is no time zone.

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<com:THead Title="Northwind Tea — Brewing guide">
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<link rel="stylesheet" href="site.css" />
+</com:THead>
+<body>
+<com:TForm>
+	<header class="site">
+		<strong>Northwind Tea</strong>
+		<a href="?page=Home" id="nav-home">Home</a>
+		<a href="?page=Pricing" id="nav-pricing">Pricing</a>
+		<a href="?page=Guide" id="nav-guide">Brewing guide</a>
+		<a href="?page=Dashboard" id="nav-dashboard">Dashboard</a>
+	</header>
+	<main>
+		<h1>Brewing guide</h1>
+		<p class="lead">A long page, for the scroll depth and the scroll heat map.</p>
+		<h2 id="green">Green tea</h2>
+		<p>70–80 °C, one to two minutes. Water off the boil scalds the leaf and turns the cup bitter.</p>
+		<p class="note">70–80 °C, one to two minutes. Water off the boil scalds the leaf and turns the cup bitter. 70–80 °C, one to two minutes. Water off the boil scalds the leaf and turns the cup bitter.</p>
+		<div class="grid"><div class="card"><h3>Leaf</h3><p>Two grams for each 100 ml of water.</p></div><div class="card"><h3>Vessel</h3><p>A small pot or a gaiwan, warmed first.</p></div></div>
+		<h2 id="black">Black tea</h2>
+		<p>95 °C, three to five minutes. A longer steep adds body and astringency.</p>
+		<p class="note">95 °C, three to five minutes. A longer steep adds body and astringency. 95 °C, three to five minutes. A longer steep adds body and astringency.</p>
+		<div class="grid"><div class="card"><h3>Leaf</h3><p>Two grams for each 100 ml of water.</p></div><div class="card"><h3>Vessel</h3><p>A small pot or a gaiwan, warmed first.</p></div></div>
+		<h2 id="oolong">Oolong</h2>
+		<p>85–95 °C, in short steeps of thirty seconds. The leaf opens over several infusions.</p>
+		<p class="note">85–95 °C, in short steeps of thirty seconds. The leaf opens over several infusions. 85–95 °C, in short steeps of thirty seconds. The leaf opens over several infusions.</p>
+		<div class="grid"><div class="card"><h3>Leaf</h3><p>Two grams for each 100 ml of water.</p></div><div class="card"><h3>Vessel</h3><p>A small pot or a gaiwan, warmed first.</p></div></div>
+		<h2 id="white">White tea</h2>
+		<p>75–85 °C, four to five minutes. The cup stays pale; judge by taste.</p>
+		<p class="note">75–85 °C, four to five minutes. The cup stays pale; judge by taste. 75–85 °C, four to five minutes. The cup stays pale; judge by taste.</p>
+		<div class="grid"><div class="card"><h3>Leaf</h3><p>Two grams for each 100 ml of water.</p></div><div class="card"><h3>Vessel</h3><p>A small pot or a gaiwan, warmed first.</p></div></div>
+		<h2 id="puer">Pu-erh</h2>
+		<p>Rinse the leaf with boiling water, then steep for twenty seconds and lengthen each round.</p>
+		<p class="note">Rinse the leaf with boiling water, then steep for twenty seconds and lengthen each round. Rinse the leaf with boiling water, then steep for twenty seconds and lengthen each round.</p>
+		<div class="grid"><div class="card"><h3>Leaf</h3><p>Two grams for each 100 ml of water.</p></div><div class="card"><h3>Vessel</h3><p>A small pot or a gaiwan, warmed first.</p></div></div>
+		<h2 id="herbal">Herbal infusions</h2>
+		<p>Boiling water, five minutes or more. There is no leaf to scald.</p>
+		<p class="note">Boiling water, five minutes or more. There is no leaf to scald. Boiling water, five minutes or more. There is no leaf to scald.</p>
+		<div class="grid"><div class="card"><h3>Leaf</h3><p>Two grams for each 100 ml of water.</p></div><div class="card"><h3>Vessel</h3><p>A small pot or a gaiwan, warmed first.</p></div></div>
+		<h2 id="water">Water</h2>
+		<p>Soft water shows the tea best. Hard water flattens the aroma and clouds the cup.</p>
+		<p class="note">Soft water shows the tea best. Hard water flattens the aroma and clouds the cup. Soft water shows the tea best. Hard water flattens the aroma and clouds the cup.</p>
+		<div class="grid"><div class="card"><h3>Leaf</h3><p>Two grams for each 100 ml of water.</p></div><div class="card"><h3>Vessel</h3><p>A small pot or a gaiwan, warmed first.</p></div></div>
+		<h2 id="storage">Storage</h2>
+		<p>Keep tea in an opaque tin, away from heat, light and strong smells.</p>
+		<p class="note">Keep tea in an opaque tin, away from heat, light and strong smells. Keep tea in an opaque tin, away from heat, light and strong smells.</p>
+		<div class="grid"><div class="card"><h3>Leaf</h3><p>Two grams for each 100 ml of water.</p></div><div class="card"><h3>Vessel</h3><p>A small pot or a gaiwan, warmed first.</p></div></div>
+		<p><a class="cta" id="guide-cta" href="?page=Pricing">See the plans</a></p>
+	</main>
+	<footer class="site"><span>Northwind Tea, a fictional shop.</span></footer>
+</com:TForm>
+</body>
+</html>

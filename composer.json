@@ -1,0 +1,121 @@
+{
+	"name": "belisoful/prado-analytics",
+	"type": "prado4-extension",
+	"description": "First-party web analytics for PRADO: visitors, sessions, page views, events, acquisition, technology, engagement, web vitals, funnels, retention, heat maps, a dashboard and an on-page manager.",
+	"keywords": [
+		"prado",
+		"analytics",
+		"web-analytics",
+		"first-party",
+		"page-views",
+		"sessions",
+		"visitors",
+		"events",
+		"heatmap",
+		"heat-map",
+		"dashboard",
+		"web-vitals",
+		"extension"
+	],
+	"homepage": "https://github.com/belisoful/prado-analytics",
+	"license": "BSD-3-Clause",
+	"authors": [
+		{
+			"name": "Brad Anderson",
+			"email": "belisoful@icloud.com",
+			"role": "Developer",
+			"homepage": "https://github.com/belisoful"
+		}
+	],
+	"autoload": {
+		"psr-4": {
+			"belisoful\\Analytics\\": "src"
+		}
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"belisoful\\Analytics\\Test\\Unit\\": "tests/unit/"
+		}
+	},
+	"repositories": [
+		{
+			"type": "composer",
+			"url": "https://asset-packagist.org"
+		}
+	],
+	"minimum-stability": "dev",
+	"prefer-stable": true,
+	"require": {
+		"php": ">=8.2.0",
+		"pradosoft/prado": "^4.4@dev"
+	},
+	"suggest": {
+		"ext-pdo_sqlite": "The analytics tables without a configured database connection (a sqlite file in the runtime path).",
+		"belisoful/prado-privacy": "Consent for analytics and heat maps through TConsentModule, and the region of a visitor."
+	},
+	"require-dev": {
+		"phpunit/phpunit": "^10",
+		"friendsofphp/php-cs-fixer": "^3.95",
+		"phpstan/phpstan": "^2.1.22"
+	},
+	"config": {
+		"platform": {
+			"php": "8.2"
+		}
+	},
+	"scripts": {
+		"lint": "find src tests -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null",
+		"fix": [
+			"vendor/bin/php-cs-fixer fix src",
+			"vendor/bin/php-cs-fixer fix tests"
+		],
+		"cs": [
+			"vendor/bin/php-cs-fixer check src --using-cache=no --diff",
+			"vendor/bin/php-cs-fixer check tests --using-cache=no --diff"
+		],
+		"stan": "vendor/bin/phpstan analyse --memory-limit=1G",
+		"unittest": "vendor/bin/phpunit --testsuite unit",
+		"coverage": [
+			"@putenv XDEBUG_MODE=coverage",
+			"vendor/bin/phpunit --testsuite unit --coverage-text"
+		],
+		"coverage-html": [
+			"@putenv XDEBUG_MODE=coverage",
+			"vendor/bin/phpunit --testsuite unit --coverage-html build/coverage"
+		],
+		"coverage-paths": [
+			"@putenv XDEBUG_MODE=coverage",
+			"vendor/bin/phpunit --testsuite unit --path-coverage --coverage-text"
+		],
+		"coverage-branches": [
+			"@putenv XDEBUG_MODE=coverage",
+			"vendor/bin/phpunit --testsuite unit --path-coverage --coverage-php build/coverage/paths.php",
+			"php -d memory_limit=-1 tests/test_tools/coverage-branches.php"
+		],
+		"fulltest": [
+			"@lint",
+			"@cs",
+			"@stan",
+			"@unittest"
+		]
+	},
+	"scripts-descriptions": {
+		"lint": "Compile-check every PHP file under src/ and tests/ with php -l.",
+		"fix": "Apply php-cs-fixer to src/ and tests/.",
+		"cs": "Check code style without changing files (what CI runs).",
+		"stan": "Run PHPStan at the level in phpstan.neon.dist.",
+		"unittest": "Run the unit test suite.",
+		"coverage": "Run the unit tests with a text coverage report (Xdebug).",
+		"coverage-html": "Run the unit tests with an HTML coverage report in build/coverage.",
+		"coverage-paths": "Run the unit tests with Xdebug path coverage and a text summary.",
+		"coverage-branches": "List every unexecuted branch under src/; narrow with -- --filter <Test> --coverage-filter src/<Class>.php.",
+		"fulltest": "The full check: lint, code style, static analysis, unit tests, in that order."
+	},
+	"extra": {
+		"prado": {
+			"bootstrap": "belisoful\\Analytics\\TAnalyticsModule",
+			"error-messages": "config/errorMessages.txt",
+			"class-map": "config/classes.json"
+		}
+	}
+}

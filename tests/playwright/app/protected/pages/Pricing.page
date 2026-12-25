@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<com:THead Title="Northwind Tea — Pricing">
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<link rel="stylesheet" href="site.css" />
+</com:THead>
+<body>
+<com:TForm>
+	<header class="site">
+		<strong>Northwind Tea</strong>
+		<a href="?page=Home" id="nav-home">Home</a>
+		<a href="?page=Pricing" id="nav-pricing">Pricing</a>
+		<a href="?page=Guide" id="nav-guide">Brewing guide</a>
+		<a href="?page=Dashboard" id="nav-dashboard">Dashboard</a>
+	</header>
+	<main>
+		<h1>Plans</h1>
+		<p class="lead">Pick a box. Cancel any time.</p>
+		<div class="grid">
+			<div class="card"><h3>Taster</h3><p>Three teas, 25 g each.</p><p class="price">$12</p><a class="cta" id="plan-taster" href="?page=Thanks&amp;plan=taster">Choose Taster</a></div>
+			<div class="card"><h3>Regular</h3><p>Four teas, 50 g each.</p><p class="price">$22</p><a class="cta" id="plan-regular" href="?page=Thanks&amp;plan=regular">Choose Regular</a></div>
+			<div class="card"><h3>Connoisseur</h3><p>Six teas, 50 g each.</p><p class="price">$39</p><a class="cta" id="plan-connoisseur" href="?page=Thanks&amp;plan=connoisseur">Choose Connoisseur</a></div>
+		</div>
+	</main>
+	<footer class="site"><span>Northwind Tea, a fictional shop.</span></footer>
+</com:TForm>
+</body>
+</html>

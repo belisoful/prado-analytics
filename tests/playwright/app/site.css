@@ -1,0 +1,25 @@
+:root { color-scheme: light dark; --ink: #1c1c1c; --muted: #5d5d5d; --line: #dedede; --accent: #1f5fbf; --surface: #ffffff; --plane: #f6f6f4; }
+@media (prefers-color-scheme: dark) { :root { --ink: #ececec; --muted: #a3a3a3; --line: #333; --accent: #6aa5ef; --surface: #1b1b1b; --plane: #111; } }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--plane); }
+header.site { display: flex; gap: 24px; align-items: center; padding: 14px 32px; background: var(--surface); border-bottom: 1px solid var(--line); }
+header.site strong { font-size: 18px; margin-right: auto; }
+header.site a { color: var(--ink); text-decoration: none; }
+header.site a:hover { color: var(--accent); }
+main { max-width: 960px; margin: 0 auto; padding: 40px 32px 96px; }
+main.wide { max-width: 1280px; }
+h1 { font-size: 40px; line-height: 1.15; margin: 0 0 12px; text-wrap: balance; }
+h2 { margin: 48px 0 12px; }
+p.lead { font-size: 19px; color: var(--muted); max-width: 60ch; }
+.cta { display: inline-block; padding: 11px 20px; border-radius: 8px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; border: 0; font-size: 16px; cursor: pointer; }
+.cta.quiet { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 24px 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+.card h3 { margin: 0 0 6px; }
+.card p { margin: 0 0 14px; color: var(--muted); }
+.price { font-size: 30px; font-weight: 700; }
+form.inline, .inline { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+input[type=text], input[type=search], input[type=email] { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 16px; background: var(--surface); color: var(--ink); min-width: 240px; }
+footer.site { border-top: 1px solid var(--line); padding: 24px 32px; color: var(--muted); display: flex; gap: 20px; flex-wrap: wrap; }
+footer.site a { color: var(--muted); }
+.note { color: var(--muted); }

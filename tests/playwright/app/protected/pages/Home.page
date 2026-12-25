@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<com:THead Title="Northwind Tea — Home">
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<link rel="stylesheet" href="site.css" />
+</com:THead>
+<body>
+<com:TForm>
+	<header class="site">
+		<strong>Northwind Tea</strong>
+		<a href="?page=Home" id="nav-home">Home</a>
+		<a href="?page=Pricing" id="nav-pricing">Pricing</a>
+		<a href="?page=Guide" id="nav-guide">Brewing guide</a>
+		<a href="?page=Dashboard" id="nav-dashboard">Dashboard</a>
+	</header>
+	<main>
+		<h1>Loose-leaf tea, delivered monthly</h1>
+		<p class="lead">A demo site for the analytics end-to-end tests. Every link, button and form here produces something the reports show.</p>
+		<p>
+			<a class="cta" id="hero-cta" href="?page=Pricing&amp;utm_source=home&amp;utm_medium=cta">See the plans</a>
+			<a class="cta quiet" id="hero-guide" href="?page=Guide">Read the brewing guide</a>
+		</p>
+
+		<div class="grid">
+			<div class="card"><h3>Green</h3><p>Sencha, gunpowder and dragon well.</p><a href="?page=Guide#green" id="card-green">How to brew</a></div>
+			<div class="card"><h3>Black</h3><p>Assam, Keemun and Darjeeling.</p><a href="?page=Guide#black" id="card-black">How to brew</a></div>
+			<div class="card"><h3>Oolong</h3><p>Tieguanyin and Wuyi rock tea.</p><a href="?page=Guide#oolong" id="card-oolong">How to brew</a></div>
+		</div>
+
+		<h2>Newsletter</h2>
+		<div class="inline">
+			<com:TTextBox ID="Email" Attributes.placeholder="you@example.com" />
+			<com:TButton ID="Subscribe" Text="Subscribe" CssClass="cta" OnClick="subscribe" />
+		</div>
+		<com:TLabel ID="Subscribed" CssClass="note" />
+
+		<h2>Search</h2>
+		<div class="inline">
+			<input type="search" id="search-box" placeholder="Search teas" />
+			<button type="button" class="cta quiet" id="search-go" onclick="location.href='?page=Home&amp;q=' + encodeURIComponent(document.getElementById('search-box').value)">Search</button>
+		</div>
+
+		<h2>Elsewhere</h2>
+		<p>
+			<a href="https://example.org/tea-history" id="outbound">A history of tea (outbound)</a> ·
+			<a href="site.css" download id="download">Download the price list (download)</a> ·
+			<a href="#" id="custom-event" data-analytics-event="sample_request" data-analytics-label="oolong">Request a sample (custom event)</a>
+		</p>
+	</main>
+	<footer class="site">
+		<span>Northwind Tea, a fictional shop.</span>
+		<a href="?page=Pricing">Pricing</a>
+		<a href="?page=Guide">Guide</a>
+	</footer>
+</com:TForm>
+</body>
+</html>

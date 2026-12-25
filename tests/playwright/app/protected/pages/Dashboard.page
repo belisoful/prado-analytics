@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<com:THead Title="Northwind Tea — Analytics">
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<link rel="stylesheet" href="site.css" />
+</com:THead>
+<body>
+<com:TForm>
+	<header class="site">
+		<strong>Northwind Tea</strong>
+		<a href="?page=Home" id="nav-home">Home</a>
+		<a href="?page=Pricing" id="nav-pricing">Pricing</a>
+		<a href="?page=Guide" id="nav-guide">Brewing guide</a>
+		<a href="?page=Dashboard" id="nav-dashboard">Dashboard</a>
+	</header>
+	<main class="wide">
+		<h1>Analytics</h1>
+		<com:belisoful\Analytics\Controls\TAnalyticsDashboard ID="dashboard" Range="28d" />
+	</main>
+	<footer class="site"><span>Northwind Tea, a fictional shop.</span></footer>
+</com:TForm>
+</body>
+</html>
