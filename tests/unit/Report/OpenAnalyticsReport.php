@@ -18,4 +18,14 @@ class OpenAnalyticsReport extends TAnalyticsReport
 	{
 		return $this->scalar($sql, $params);
 	}
+
+	/**
+	 * @param string $table the table of the column, without a prefix
+	 * @param string $column the column, with its table alias when the query has one
+	 * @return string the `ORDER BY` term
+	 */
+	public function order(string $table, string $column): string
+	{
+		return $this->byLabel($table, $column);
+	}
 }

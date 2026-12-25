@@ -61,7 +61,7 @@ abstract class ModuleTestCase extends AnalyticsTestCase
 	protected function createProbe(array $properties = [], bool $init = true): ModuleProbe
 	{
 		$module = new ModuleProbe();
-		$module->connection = new TDbConnection('sqlite::memory:');
+		$module->connection = TestDatabase::open();
 		$module->setID('analytics');
 		foreach ($properties as $name => $value) {
 			$module->setSubProperty($name, $value);

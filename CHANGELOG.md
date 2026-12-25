@@ -48,5 +48,7 @@ The first release, 0.1.0.
 - `prado-cli analytics/summary`, `top`, `realtime`, `purge`, `erase` and `schema`
   (`TAnalyticsShellAction`).
 - `TAnalyticsSchema` and `TAnalyticsStore` for sqlite, MySQL and PostgreSQL, with
-  `config/schema/*.sql`.
+  `config/schema/*.sql`. Text compares and orders by its bytes on each: the MySQL tables are
+  `utf8mb4_bin`, so `/Pricing` and `/pricing` are two pages.
+- The unit suite runs on MySQL and PostgreSQL servers in CI (`ANALYTICS_TEST_DSN`).
 - A Playwright harness with an end-to-end application and `tests/playwright/seed.php`.

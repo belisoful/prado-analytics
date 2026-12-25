@@ -53,7 +53,9 @@ path. For another database, name a `TDataSourceConfig` module:
 
 The module creates its four tables on first use (`AutoCreateTables`). The DDL is also in
 `config/schema/` for sqlite, MySQL and PostgreSQL, and `prado-cli analytics/schema <driver>`
-prints it.
+prints it. The MySQL tables are `utf8mb4_bin`, so text compares by its bytes as it does on
+sqlite and PostgreSQL: `/Pricing` and `/pricing` are two pages. The test suite runs on all
+three.
 
 The module registers the service `analytics` (`ServiceID`) by itself. The browser reports to
 `index.php?analytics=collect`, and the reports are read from `index.php?analytics=report`.

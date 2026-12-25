@@ -51,6 +51,7 @@ abstract class AnalyticsTestCase extends TestCase
 
 	protected function setUp(): void
 	{
+		TestDatabase::reset();
 		$this->app = Prado::getApplication();
 		foreach (['_request', '_response', '_user', '_security', '_clock', '_service'] as $property) {
 			$this->_saved[$property] = $this->findProperty($property)?->getValue($this->app);
@@ -108,7 +109,7 @@ abstract class AnalyticsTestCase extends TestCase
 	protected function createModule(array $properties = [], bool $init = true): ProbeAnalyticsModule
 	{
 		$module = new ProbeAnalyticsModule();
-		$module->connection = new TDbConnection('sqlite::memory:');
+		$module->connection = TestDatabase::open();
 		$module->setID('analytics');
 		foreach ($properties as $name => $value) {
 			$module->setSubProperty($name, $value);
@@ -132,7 +133,7 @@ abstract class AnalyticsTestCase extends TestCase
 		$key = $module->getHitKey();
 		$module->recordHit($this->app, null);
 		// Without a hit of this request the module still names the hit written before it.
-		return $key === null || $key === $before ? null : $module->getStore()->findHit($key);
+		return $key === null || $key === $before ? null : TestDatabase::typedRow($module->getStore()->findHit($key));
 	}
 
 	/**
@@ -143,7 +144,7 @@ abstract class AnalyticsTestCase extends TestCase
 	protected function rows(TAnalyticsModule $module, string $table): array
 	{
 		$store = $module->getStore();
-		return $store->getConnection()->createCommand('SELECT * FROM ' . $store->table($table) . ' ORDER BY id')->queryAll();
+		return TestDatabase::typed($store->getConnection()->createCommand('SELECT * FROM ' . $store->table($table) . ' ORDER BY id')->queryAll());
 	}
 
 	protected function login(string $name, array $roles = []): FakeUser

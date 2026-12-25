@@ -48,7 +48,7 @@ tests/unit/                     phpunit tests and fixtures, namespace belisoful\
 tests/unit/app/                 the minimal application the phpunit bootstrap constructs
 tests/unit/Package/             the package standard checks, inherited by every extension
 tests/playwright/               the Playwright spec, seed.php, and the app/ PRADO application they drive
-tests/test_tools/               phpunit and phpstan bootstraps, coverage-branches.php
+tests/test_tools/               phpunit and phpstan bootstraps, coverage-branches.php, database-used.php
 agents/working/                 the design record and working files for coding agents (see INDEX.md)
 ```
 
@@ -104,6 +104,9 @@ More that the checks cannot see:
 - **A session's source is that of its first hit** and does not change within the session.
 - **A session has one user.** A hit of another signed-in user on the same browser starts a new
   session, so `eraseUser()` removes one user's sessions whole.
+- **Text compares and orders by its bytes on every driver.** The MySQL tables are
+  `utf8mb4_bin`, since the default collation takes `/Pricing` and `/pricing` for one page, and a
+  report breaks a tie of counts with `byLabel()`, which names the `C` collation on PostgreSQL.
 - **A pattern that validates ends in `$` with the `D` modifier**, so a trailing line break does
   not pass.
 - **A table changed after 0.1.0 needs a migration.** `ensureTables()` creates missing tables and
@@ -181,6 +184,16 @@ English, present tense: clear, thorough, brief, timeless.
   used by several files lives in its own file whose name does not end in `Test`.
 - Tests are isolated. Nothing reaches the network, a PHP session, randomness or the real clock.
   Databases are sqlite `:memory:`, one fresh connection per test.
+- A test opens its database with `TestDatabase::open()` and never names sqlite itself. With
+  `ANALYTICS_TEST_DSN` (and `ANALYTICS_TEST_USER`, `ANALYTICS_TEST_PASSWORD`) set, the suite
+  records on that MySQL or PostgreSQL database: `TestDatabase::reset()`, called by the base
+  classes in `setUp()`, drops every table of it, so its name must contain `analytics_test`. CI's
+  database jobs run the suite that way, and `tests/test_tools/database-used.php` then fails the
+  job when the server took no rows.
+- A test compares rows by value, through `rows()` or `TestDatabase::typed()`. The framework has
+  pdo_mysql return every column as text, and pdo_pgsql returns a floating-point column as text.
+  SQL a test writes itself runs on all three drivers: no `||`, no recursive query, no catalog of
+  one driver (`TestDatabase::tables()` lists tables).
 - Shared unit fixtures: `AnalyticsTestCase` (installs `FakeRequest`, `RecordingResponse`, a guest
   `FakeUser`, a `FakePageService`, a `TSecurityManager` with a fixed key and a `TMockClock` at
   `NOW`; `createModule()`, `hit()`, `rows()`, `login()`; restores the application and removes the
@@ -192,8 +205,8 @@ English, present tense: clear, thorough, brief, timeless.
   `report()`, `optOut()`, the heat cells as a map), `Data/DriverConnection` (a connection that
   reports another driver and records its statements) and `Report/ReportData` (the hand-computed
   data set of the report tests, tabulated in its docblock).
-- MySQL and PostgreSQL are not run by the suite. Their DDL is asserted as text, and the report
-  SQL is proven on sqlite only.
+- The tests of `Data/` that assert statements as text use `DriverConnection` on sqlite whatever
+  the environment names.
 - The Playwright spec (`tests/playwright/analytics.spec.js`) drives `tests/playwright/app`, whose
   module admits everyone to the reports (`ViewUsers="*"`). The application's database persists
   between runs, so a spec asserts a change (a count that grows by one), never an absolute number.

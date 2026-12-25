@@ -328,7 +328,7 @@ class TAnalyticsReport
 		$top = function (string $column) use ($sessions, $since): array {
 			$rows = $this->rows(
 				'SELECT ' . $column . ' AS label, COUNT(DISTINCT visitor) AS visitors FROM ' . $sessions
-				. ' WHERE last_at >= :since GROUP BY ' . $column . ' ORDER BY visitors DESC, label ASC LIMIT 10',
+				. ' WHERE last_at >= :since GROUP BY ' . $column . ' ORDER BY visitors DESC, ' . $this->byLabel(TAnalyticsSchema::SESSION, $column) . ' LIMIT 10',
 				[':since' => $since]
 			);
 			return \array_map(fn (array $row): array => ['label' => (string) $row['label'], 'visitors' => (int) $row['visitors']], $rows);
@@ -414,7 +414,7 @@ class TAnalyticsReport
 			'SELECT ' . $select . ' AS label, COUNT(*) AS pageviews FROM ' . $this->store->table(TAnalyticsSchema::HIT) . ' h'
 			. $this->joinFor($filter, 'h') . ' WHERE ' . $where . ' AND ' . $match . ' = :flow AND ' . $select . " <> '' AND h.path <> h.prev_path AND "
 			. $this->kinds([TAnalyticsHitKind::PageView, TAnalyticsHitKind::Virtual])
-			. ' GROUP BY ' . $select . ' ORDER BY pageviews DESC, label ASC LIMIT ' . \max(1, \min(self::MAX_LIMIT, $limit)),
+			. ' GROUP BY ' . $select . ' ORDER BY pageviews DESC, ' . $this->byLabel(TAnalyticsSchema::HIT, $select) . ' LIMIT ' . \max(1, \min(self::MAX_LIMIT, $limit)),
 			$params
 		);
 		return \array_map(fn (array $row): array => ['label' => (string) $row['label'], 'pageviews' => (int) $row['pageviews']], $rows);
@@ -655,7 +655,7 @@ class TAnalyticsReport
 			'SELECT s.' . $column . ' AS label, COUNT(*) AS sessions, COUNT(DISTINCT s.visitor) AS visitors, SUM(s.pageviews) AS pageviews,'
 			. ' SUM(s.events) AS events, ' . $this->bounceSum() . ' AS bounces, SUM(s.last_at - s.started_at) AS duration, SUM(s.engaged_ms) AS engaged_ms'
 			. ' FROM ' . $this->store->table(TAnalyticsSchema::SESSION) . ' s WHERE ' . $this->where($filter, 's', $params)
-			. ' GROUP BY s.' . $column . ' ORDER BY sessions DESC, label ASC' . $page,
+			. ' GROUP BY s.' . $column . ' ORDER BY sessions DESC, ' . $this->byLabel(TAnalyticsSchema::SESSION, 's.' . $column) . $page,
 			$params
 		);
 		$result = [];
@@ -690,7 +690,7 @@ class TAnalyticsReport
 			. ' SUM(h.scroll) AS scroll, SUM(CASE WHEN h.scroll > 0 THEN 1 ELSE 0 END) AS scrolled, SUM(h.duration_ms) AS duration_ms'
 			. ' FROM ' . $this->store->table(TAnalyticsSchema::HIT) . ' h' . $this->joinFor($filter, 'h')
 			. ' WHERE ' . $this->where($filter, 'h', $params) . ' AND ' . $this->kinds($kinds)
-			. ' GROUP BY h.' . $column . ' ORDER BY pageviews DESC, label ASC' . $page,
+			. ' GROUP BY h.' . $column . ' ORDER BY pageviews DESC, ' . $this->byLabel(TAnalyticsSchema::HIT, 'h.' . $column) . $page,
 			$params
 		);
 		$result = [];
@@ -721,7 +721,7 @@ class TAnalyticsReport
 		$rows = $this->rows(
 			'SELECT e.' . $column . ' AS label, COUNT(*) AS events, COUNT(DISTINCT e.visitor) AS visitors, COUNT(DISTINCT e.session_id) AS sessions,'
 			. ' SUM(e.value) AS value FROM ' . $this->store->table(TAnalyticsSchema::EVENT) . ' e' . $this->joinFor($filter, 'e')
-			. ' WHERE ' . $this->where($filter, 'e', $params) . ' GROUP BY e.' . $column . ' ORDER BY events DESC, label ASC' . $page,
+			. ' WHERE ' . $this->where($filter, 'e', $params) . ' GROUP BY e.' . $column . ' ORDER BY events DESC, ' . $this->byLabel(TAnalyticsSchema::EVENT, 'e.' . $column) . $page,
 			$params
 		);
 		return \array_map(fn (array $row): array => [
@@ -944,6 +944,23 @@ class TAnalyticsReport
 			return null;
 		}
 		return $sorted[\max(0, (int) \ceil($fraction * $count) - 1)];
+	}
+
+	/**
+	 * Orders rows by the column their label is, so rows with equal counts come in the same order
+	 * on every driver: numbers by value, text by its bytes. PostgreSQL orders text by the locale
+	 * of the database unless a collation is named. The MySQL tables are in a binary collation.
+	 * @param string $table the table of the column, without a prefix
+	 * @param string $column the column, with its table alias when the query has one
+	 * @return string the `ORDER BY` term
+	 */
+	protected function byLabel(string $table, string $column): string
+	{
+		$dot = \strrpos($column, '.');
+		$name = $dot === false ? $column : \substr($column, $dot + 1);
+		$isText = \str_contains(TAnalyticsSchema::getColumns($table, 'pgsql')[$name], 'CHAR');
+		$collation = $isText && $this->store->getConnection()->getDriverName() === 'pgsql' ? ' COLLATE "C"' : '';
+		return $column . $collation . ' ASC';
 	}
 
 	/**

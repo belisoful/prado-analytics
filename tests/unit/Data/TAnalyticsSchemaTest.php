@@ -213,7 +213,7 @@ class TAnalyticsSchemaTest extends TestCase
 	{
 		$this->assertSame([
 			'CREATE TABLE IF NOT EXISTS analytics_heat (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, ' . self::HEAT_COLUMNS
-			. ', UNIQUE INDEX idx_analytics_heat_bin (bin), INDEX idx_analytics_heat_path (path, day)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4',
+			. ', UNIQUE INDEX idx_analytics_heat_bin (bin), INDEX idx_analytics_heat_path (path, day)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin',
 		], TAnalyticsSchema::getCreateStatements('heat', 'mysql'));
 	}
 
@@ -239,7 +239,7 @@ class TAnalyticsSchemaTest extends TestCase
 			$statements = TAnalyticsSchema::getCreateStatements($table, 'mysql');
 			$this->assertCount(1, $statements, 'mysql ' . $table);
 			$this->assertStringStartsWith('CREATE TABLE IF NOT EXISTS analytics_' . $table . ' (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, ', $statements[0]);
-			$this->assertStringEndsWith(') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4', $statements[0]);
+			$this->assertStringEndsWith(') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin', $statements[0]);
 			$this->assertStringNotContainsString('IF NOT EXISTS idx_', $statements[0]);
 			foreach (TAnalyticsSchema::getColumns($table, 'mysql') as $column => $definition) {
 				$this->assertStringContainsString(', ' . $column . ' ' . $definition, $statements[0]);

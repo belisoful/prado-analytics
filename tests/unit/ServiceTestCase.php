@@ -108,7 +108,7 @@ abstract class ServiceTestCase extends AnalyticsTestCase
 	 */
 	protected function hitOf(TAnalyticsModule $module, string $key): array
 	{
-		$hit = $module->getStore()->findHit($key);
+		$hit = TestDatabase::typedRow($module->getStore()->findHit($key));
 		$this->assertNotNull($hit, 'the hit exists');
 		return $hit;
 	}
@@ -120,7 +120,7 @@ abstract class ServiceTestCase extends AnalyticsTestCase
 	 */
 	protected function sessionOf(TAnalyticsModule $module, array $hit): array
 	{
-		$session = $module->getStore()->findSession((int) $hit['session_id']);
+		$session = TestDatabase::typedRow($module->getStore()->findSession((int) $hit['session_id']));
 		$this->assertNotNull($session, 'the session exists');
 		return $session;
 	}

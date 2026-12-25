@@ -40,6 +40,8 @@ overlays) and `prado-cli analytics/*` show them. The design and its reasons are 
 - Unit tests are namespaced `belisoful\Analytics\Test\Unit` mirroring `tests/unit/`; the phpunit
   bootstrap constructs a `TApplication` on `tests/unit/app`. No unit test reaches the network, a
   PHP session or randomness; time comes from `TMockClock`, databases are sqlite `:memory:`.
+  With `ANALYTICS_TEST_DSN` set, the same suite records on that MySQL or PostgreSQL database,
+  which CI's database jobs do.
 
 ## Checks (all must pass before commit)
 
@@ -49,6 +51,14 @@ composer fix        # php-cs-fixer on src and tests (tabs)
 composer stan       # PHPStan level 3
 composer unittest   # vendor/bin/phpunit --testsuite unit
 npx playwright test --project=chromium   # tracker, manager and dashboard, end to end
+```
+
+A change to SQL, to the schema or to how a row is read also runs on a server before commit. Every
+table of the named database is dropped, so its name must contain `analytics_test`:
+
+```sh
+ANALYTICS_TEST_DSN='mysql:host=127.0.0.1;dbname=analytics_test' ANALYTICS_TEST_USER=root composer unittest
+ANALYTICS_TEST_DSN='pgsql:host=127.0.0.1;dbname=analytics_test' ANALYTICS_TEST_USER=postgres composer unittest
 ```
 
 `composer fulltest` runs lint, cs, stan and unittest in order. The coverage target is 100% of

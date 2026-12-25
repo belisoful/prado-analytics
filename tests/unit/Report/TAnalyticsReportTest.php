@@ -7,6 +7,8 @@ use belisoful\Analytics\Data\TAnalyticsStore;
 use belisoful\Analytics\Report\TAnalyticsFilter;
 use belisoful\Analytics\Report\TAnalyticsReport;
 use belisoful\Analytics\TAnalyticsHeatKind;
+use belisoful\Analytics\Test\Unit\Data\DriverConnection;
+use belisoful\Analytics\Test\Unit\TestDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prado\Data\TDbConnection;
@@ -28,7 +30,8 @@ class TAnalyticsReportTest extends TestCase
 	protected function setUp(): void
 	{
 		TAnalyticsSchema::reset();
-		$this->store = new TAnalyticsStore(new TDbConnection('sqlite::memory:'));
+		TestDatabase::reset();
+		$this->store = new TAnalyticsStore(TestDatabase::open());
 		$this->report = new TAnalyticsReport($this->store);
 		$this->data = new ReportData($this->store);
 	}
@@ -593,6 +596,48 @@ class TAnalyticsReportTest extends TestCase
 			['label' => '1', 'sessions' => 4, 'visitors' => 4, 'pageviews' => 4, 'events' => 2, 'bounce_rate' => 0.5, 'avg_duration' => 144, 'avg_engaged' => 3500],
 			['label' => '0', 'sessions' => 2, 'visitors' => 1, 'pageviews' => 5, 'events' => 2, 'bounce_rate' => 0.0, 'avg_duration' => 1950, 'avg_engaged' => 32500],
 		], $this->report->breakdown('visitor_type', $this->week()));
+	}
+
+	public function testTextThatDiffersByCaseOrAccentIsADifferentValue(): void
+	{
+		foreach (['/Pricing' => 'Cafe', '/pricing' => 'cafe', '/pricíng' => 'café'] as $path => $campaign) {
+			$this->data->session(['visitor' => $campaign, 'started_at' => ReportData::at(self::T, 8), 'entry_path' => $path, 'campaign' => $campaign]);
+		}
+		$labels = fn (string $dimension, array $where = []): array => \array_column($this->report->breakdown($dimension, $this->week($where)), 'sessions', 'label');
+		$this->assertSame(['/Pricing' => 1, '/pricing' => 1, '/pricíng' => 1], $labels('entry'));
+		$this->assertSame(['Cafe' => 1, 'cafe' => 1, 'café' => 1], $labels('campaign'));
+		$this->assertSame(['/pricing' => 1], $labels('entry', ['campaign' => 'cafe']));
+	}
+
+	/**
+	 * @dataProvider labelOrders
+	 * @param string $driver
+	 * @param string $table
+	 * @param string $column
+	 * @param string $term
+	 */
+	public function testALabelOrdersByItsBytesOnEveryDriver(string $driver, string $table, string $column, string $term): void
+	{
+		$connection = new DriverConnection('sqlite::memory:');
+		// The store creates no tables: the statements of another driver do not run on sqlite.
+		$report = new OpenAnalyticsReport(new TAnalyticsStore($connection, 'analytics_', false));
+		$connection->driver = $driver;
+		$this->assertSame($term, $report->order($table, $column));
+	}
+
+	/**
+	 * @return array<string, array{string, string, string, string}>
+	 */
+	public static function labelOrders(): array
+	{
+		return [
+			'text on PostgreSQL names the C collation' => ['pgsql', 'session', 's.channel', 's.channel COLLATE "C" ASC'],
+			'a column without an alias' => ['pgsql', 'session', 'country', 'country COLLATE "C" ASC'],
+			'a fixed-length column' => ['pgsql', 'hit', 'h.visitor', 'h.visitor COLLATE "C" ASC'],
+			'a number on PostgreSQL has no collation' => ['pgsql', 'session', 's.hour', 's.hour ASC'],
+			'text on MySQL is in the binary collation of its table' => ['mysql', 'hit', 'h.path', 'h.path ASC'],
+			'text on sqlite is binary' => ['sqlite', 'event', 'e.name', 'e.name ASC'],
+		];
 	}
 
 	public function testBreakdownLabelsAndOrder(): void
@@ -1537,10 +1582,13 @@ class TAnalyticsReportTest extends TestCase
 		$session = $this->data->session(['visitor' => 'N', 'started_at' => ReportData::at(self::T, 8)]);
 		// The first hit is the oldest, and the only one that is poor.
 		$this->data->hit($session, ReportData::at(self::T, 8), '/', ['inp' => 9000]);
+		// Ten thousand rows from four lists of the ten digits, which every driver can run.
+		$digits = '(SELECT 0 AS d UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4'
+			. ' UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9)';
 		$this->store->getConnection()->createCommand(
-			'WITH RECURSIVE numbers(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM numbers WHERE n < 10000)'
-			. ' INSERT INTO analytics_hit (hit_key, session_id, visitor, at, day, hour, kind, path, page, title, prev_path, method, target, parameter, inp)'
-			. " SELECT 'k' || n, " . $session . ", 'N', " . ReportData::at(self::T, 9) . ', ' . self::T . ", 9, 0, '/', '', '', '', 'GET', '', '', 100 FROM numbers"
+			'INSERT INTO analytics_hit (hit_key, session_id, visitor, at, day, hour, kind, path, page, title, prev_path, method, target, parameter, inp)'
+			. ' SELECT CAST(100000 + a.d + 10 * b.d + 100 * c.d + 1000 * e.d AS CHAR(32)), ' . $session . ", 'N', " . ReportData::at(self::T, 9) . ', ' . self::T
+			. ", 9, 0, '/', '', '', '', 'GET', '', '', 100 FROM " . $digits . ' a, ' . $digits . ' b, ' . $digits . ' c, ' . $digits . ' e'
 		)->execute();
 		$this->assertSame(10001, $this->store->count('hit'));
 		$inp = $this->report->vitals($this->week())['inp'];

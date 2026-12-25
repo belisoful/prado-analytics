@@ -230,11 +230,13 @@ class TAnalyticsSchema
 		}
 		$indexes = self::getIndexes($table);
 		if ($driver === 'mysql') {
-			// MySQL has no CREATE INDEX IF NOT EXISTS, so its indexes are part of the table.
+			// MySQL has no CREATE INDEX IF NOT EXISTS, so its indexes are part of the table. Its
+			// default collation takes /Pricing and /pricing for one page; the binary one compares
+			// and orders text as sqlite and PostgreSQL do.
 			foreach ($indexes as $index => [$columns, $unique]) {
 				$parts[] = ($unique ? 'UNIQUE ' : '') . 'INDEX idx_' . $name . '_' . $index . ' (' . $columns . ')';
 			}
-			return ['CREATE TABLE IF NOT EXISTS ' . $name . ' (' . \implode(', ', $parts) . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'];
+			return ['CREATE TABLE IF NOT EXISTS ' . $name . ' (' . \implode(', ', $parts) . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin'];
 		}
 		$statements = ['CREATE TABLE IF NOT EXISTS ' . $name . ' (' . \implode(', ', $parts) . ')'];
 		foreach ($indexes as $index => [$columns, $unique]) {

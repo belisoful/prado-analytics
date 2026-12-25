@@ -84,6 +84,89 @@ jobs:
       - name: Run Unit Tests (composer unittest)
         run: composer unittest
 
+  database:
+    # Runs the unit suite with the tables on a server. The suite records in sqlite in memory
+    # unless ANALYTICS_TEST_DSN names a database, and every table of that database is dropped
+    # before each test.
+    name: Analytics Database (${{ matrix.name }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: MySQL 8.4
+            image: mysql:8.4
+            port: 3306
+            health: >-
+              --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -panalytics"
+              --health-interval=5s --health-timeout=5s --health-retries=30
+            dsn: mysql:host=127.0.0.1;port=3306;dbname=analytics_test
+            user: root
+          - name: PostgreSQL 17
+            image: postgres:17
+            port: 5432
+            health: >-
+              --health-cmd="pg_isready -U postgres"
+              --health-interval=5s --health-timeout=5s --health-retries=30
+            dsn: pgsql:host=127.0.0.1;port=5432;dbname=analytics_test
+            user: postgres
+
+    services:
+      database:
+        image: ${{ matrix.image }}
+        # Each image reads its own variables and ignores the other's. The password is that of
+        # a container that lives for this job.
+        env:
+          MYSQL_ROOT_PASSWORD: analytics
+          MYSQL_DATABASE: analytics_test
+          POSTGRES_PASSWORD: analytics
+          POSTGRES_DB: analytics_test
+        ports:
+          - ${{ matrix.port }}:${{ matrix.port }}
+        options: ${{ matrix.health }}
+
+    env:
+      ANALYTICS_TEST_DSN: ${{ matrix.dsn }}
+      ANALYTICS_TEST_USER: ${{ matrix.user }}
+      ANALYTICS_TEST_PASSWORD: analytics
+
+    defaults:
+      run:
+        working-directory: prado-analytics
+
+    steps:
+      - name: Checkout extension
+        uses: actions/checkout@v5
+        with:
+          path: prado-analytics
+
+      - name: Checkout PRADO framework (4.4 dev)
+        uses: actions/checkout@v5
+        with:
+          repository: pradosoft/prado
+          ref: master
+          path: prado
+
+      - name: Setup PHP with the database drivers
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}, pdo_mysql, pdo_pgsql
+          coverage: none
+
+      - name: Register the sibling PRADO 4.4 checkout as a Composer path repository
+        run: composer config repositories.prado '{"type":"path","url":"../prado","options":{"symlink":true,"versions":{"pradosoft/prado":"4.4.0"}}}'
+
+      - name: Install Composer dependencies
+        run: composer install --no-progress --prefer-dist --optimize-autoloader
+
+      - name: Run Unit Tests on the server (composer unittest)
+        run: composer unittest
+
+      - name: Check that the suite recorded on the server
+        run: php tests/test_tools/database-used.php
+
   coverage:
     # Reports the line coverage of src/. Branches are not measured here: Xdebug's path coverage
     # of the whole suite in one process takes hours, since its cost grows with every call the

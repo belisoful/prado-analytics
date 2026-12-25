@@ -200,10 +200,7 @@ class TAnalyticsModuleMaintenanceTest extends ModuleTestCase
 		$module->setAutoCreateTables(false);
 		$this->assertNotSame($created, $module->getStore());
 		$module->getStore()->getConnection();
-		$this->assertSame(
-			[],
-			$module->connection->createCommand("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'analytics_%'")->queryAll()
-		);
+		$this->assertSame([], TestDatabase::tables($module->connection));
 		$module->setAutoCreateTables(true);
 		$this->assertSame(0, $module->getStore()->count(TAnalyticsSchema::HIT));
 	}
